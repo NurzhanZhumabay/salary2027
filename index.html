@@ -1,0 +1,69 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ЗП 2027</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ЗП 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1468c4">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--tx:#172334;--mu:#5b6b7d;--ln:#dfe6ee;--ac:#1468c4;--ok:#e2f5eb;--okt:#12623a}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1720;--card:#1a2430;--tx:#e8eef5;--mu:#9fb0c2;--ln:#2c3a4a;--ac:#5aa2f0;--ok:#173a29;--okt:#8fe0b4}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:var(--bg);color:var(--tx);font:16px -apple-system,system-ui,Segoe UI,Arial}
+.box{max-width:640px;margin:auto;background:var(--card);border-radius:18px;padding:20px;box-shadow:0 8px 28px #0002}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mu);font-size:13px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:var(--mu)}
+input,select{width:100%;padding:12px;font-size:18px;border:1px solid #9aa7b6;border-radius:10px;background:transparent;color:var(--tx)}
+input:focus,select:focus{outline:3px solid var(--ac);outline-offset:1px}
+.total{background:var(--ok);color:var(--okt);border-radius:14px;padding:16px;margin:16px 0 8px}.total b{display:block;font-size:30px;margin-top:4px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}.row.h{font-weight:700}
+.neg{color:#c0392b}details{margin-top:14px}summary{cursor:pointer;color:var(--ac);font-weight:600}
+.note{color:var(--mu);font-size:12px;line-height:1.5;margin-top:12px}#err{color:#c0392b;font-size:13px}
+</style></head><body><main class="box">
+<h1>Расчёт ЗП 2027</h1><p class="sub">По твоей таблице «Расчет ЗП 2026.xlsx», лист 2027</p>
+<div class="grid">
+<div class="full"><label for="m">Месяц</label><select id="m"></select></div>
+<div><label for="h1">Часы ×1</label><input id="h1" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+<div><label for="h15">Часы ×1,5</label><input id="h15" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+<div><label for="h2">Часы ×2</label><input id="h2" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+<div><label for="tk">Билет, ₸</label><input id="tk" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+<div class="full"><label for="pr">Премия / отпуск, ₸ (добавляется к итогу, как в таблице)</label><input id="pr" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+</div>
+<div class="total">Итого к оплате (после налогов)<b id="net" aria-live="polite">0 ₸</b></div>
+<p id="err" role="status"></p><div id="rows"></div>
+<details><summary>Настройки (оклад, надбавка, норма часов)</summary>
+<div class="grid" style="margin-top:10px">
+<div><label for="sal">Базовый оклад, ₸</label><input id="sal" type="number" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+<div><label for="vah">Вахтовая надбавка, ₸</label><input id="vah" type="number" inputmode="decimal" value="51900"></div>
+<div><label for="norm">Норма часов в месяце</label><input id="norm" type="number" inputmode="decimal"></div>
+<div><label for="ded">Вычет ИПН (30 МРП), ₸</label><input id="ded" type="number" inputmode="decimal" value="140790"></div>
+</div></details>
+<p class="note">Формулы: ставка = оклад / норма часов; сумма = часы×1·ставка + вахтовая надбавка + часы×1,5·1,5·ставка + часы×2·2·ставка + билет; ОПВ 10%; ВОСМС 2%; ИПН = (сумма − ОПВ − ВОСМС − вычет) × 10% (не меньше 0); итого = сумма − ОПВ − ВОСМС − ИПН + премия/отпуск.</p>
+</main><script>
+const $=i=>document.getElementById(i);
+const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const norms=[153,160,146,174,153,174,172,174,174,165,174,174];
+months.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n+' ('+norms[i]+' ч)';$('m').append(o)});
+$('m').value=new Date().getFullYear()===2027?new Date().getMonth():0;$('norm').value=norms[$('m').value];
+$('sal').value='';
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return Number.isFinite(v)&&v>0?v:0};
+const f=n=>Math.round(n).toLocaleString('ru-RU')+' ₸';
+function calc(){
+ const norm=num('norm'),sal=num('sal');
+ if(!norm){$('err').textContent='Укажи норму часов больше 0';$('net').textContent='—';$('rows').replaceChildren();return}
+ $('err').textContent='';
+ const rate=sal/norm,p1=num('h1')*rate,p15=num('h15')*1.5*rate,p2=num('h2')*2*rate,vah=num('vah'),tk=num('tk'),pr=num('pr');
+ const sum=p1+vah+p15+p2+tk,opv=sum*.1,med=sum*.02,ipn=Math.max(0,(sum-opv-med-num('ded'))*.1),net=sum-opv-med-ipn+pr;
+ $('net').textContent=f(net);
+ const L=[['Часовая ставка',rate],['Оплата работы (×1)',p1],['Вахтовая надбавка',vah],['Переработка ×1,5',p15],['Переработка ×2',p2],['Билет',tk],['Сумма (начислено)',sum,1],['ОПВ 10%',-opv],['ВОСМС 2%',-med],['ИПН 10%',-ipn],['Премия / отпуск',pr],['Итого к оплате',net,1]];
+ $('rows').replaceChildren(...L.map(([k,v,h])=>{const d=document.createElement('div');d.className='row'+(h?' h':'');const a=document.createElement('span'),b=document.createElement('span');a.textContent=k;b.textContent=f(v);if(v<0)b.className='neg';d.append(a,b);return d}));
+}
+$('m').addEventListener('change',()=>{$('norm').value=norms[$('m').value];calc()});
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script></body></html>
